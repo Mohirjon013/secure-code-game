@@ -1,7 +1,4 @@
-// Welcome to Secure Code Game Season-2/Level-5!
-
-// This is the last level of this season, good luck!
-
+// In-depth explanation follows at the end of the file. Scroll down to see it.
 var CryptoAPI = (function() {
 	var encoding = {
 		a2b: function(a) { },
@@ -15,14 +12,31 @@ var CryptoAPI = (function() {
 			size: 20,
 			block: 64,
 			hash: function(s) {
-				var len = (s += '\x80').length,
+        
+        // FIX for hack-1.js
+        if (typeof s !== "string") {
+          throw "Error: CryptoAPI.sha1.hash() should be called with a 'normal' parameter (i.e., a string)";
+        }
+				
+        var len = (s += '\x80').length,
 					blocks = len >> 6,
 					chunk = len & 63,
 					res = "",
 					i = 0,
 					j = 0,
 					H = [0x67452301, 0xEFCDAB89, 0x98BADCFE, 0x10325476, 0xC3D2E1F0],
-					w = [];
+        
+          // FIX for hack-3.js
+          w = [
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+          ];
 					
 				while (chunk++ != 56) {
 					s += "\x00";
@@ -42,7 +56,8 @@ var CryptoAPI = (function() {
 						w[(i >> 2) & 15] = j;
 						j = 0;
 					}
-					if ((i & 63) == 63) CryptoAPI.sha1._round(H, w);
+					// FIX for hack-2.js
+					if ((i & 63) == 63) internalRound(H, w);
 				}
 				
 				for (i = 0; i < H.length; i++)
@@ -53,6 +68,13 @@ var CryptoAPI = (function() {
 			_round: function(H, w) { }
 		} // End "sha1"
 	}; // End "API"
+  
+  // FIX for hack-2.js
+  var internalRound = API.sha1._round;
 
 	return API; // End body of anonymous function
 })(); // End "CryptoAPI"
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = CryptoAPI;
+}
